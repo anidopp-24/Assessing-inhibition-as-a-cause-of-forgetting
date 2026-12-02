@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Inhibition</title>
+
+    <script type="text/javascript" src="lib/vendors/jspsych-7.1.2/jspsych.js"></script>
+    <link href="https://unpkg.com/jspsych@7.0.0/css/jspsych.css" rel="stylesheet" type="text/css" />
+    <script src="./Plugin/Timeout2.js"></script>
+    <script src="https://unpkg.com/jspsych@7.3.1"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@1.1.2"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-image-keyboard-response@1.1.2"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-survey-html-form@1.0.3"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-survey-multi-choice@2.0.1"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-survey-text@1.1.3"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-preload@1.1.2"></script>
+
+  </head>
+  <body></body>
+  <script>
+/*
+  Study 3. Public version for GitHub. Differences from the version run with participants:
+    - Removed Prolific ID capture, the Pavlovia data connection, and the Prolific
+      completion link.
+    - The final screen now ends on a key press so the data are displayed
+      (previously Pavlovia saved the data before this screen).
+  Requires the local files Plugin/Timeout2.js and lib/vendors/jspsych-7.1.2/jspsych.js.
+  Relevant picture primes are loaded as inhib/related/CATEGORY-_Word.png
+  (the first space in each item is replaced with an underscore).
+*/
+function Randomize(array) {
+  array.sort(() => Math.random() - 0.5);
+}
+
+//Declare CATEGORY- Items
+var Fruit = ['FRUIT- Cherry','FRUIT- Kiwi','FRUIT- Banana','FRUIT- Apple','FRUIT- Peach','FRUIT- Grapes']; Randomize(Fruit);
+var Veggie = ['VEGETABLE- Cabbage','VEGETABLE- Kale','VEGETABLE- Spinach','VEGETABLE- Beet','VEGETABLE- Tomato','VEGETABLE- Onion']; Randomize(Veggie);
+var Fish = ['FISH- Barracuda','FISH- Shark','FISH- Tuna','FISH- Octopus','FISH- Guppy','FISH- Mackerel']; Randomize(Fish);
+var Tool = ['TOOL- Hammer','TOOL- Wrench','TOOL- Chainsaw','TOOL- Plunger','TOOL- Screw','TOOL- Tweezers']; Randomize(Tool);
+var Flower = ['FLOWER- Rose','FLOWER- Tulip','FLOWER- Daisy','FLOWER- Lavender','FLOWER- Buttercup','FLOWER- Jasmine']; Randomize(Flower);
+var Instruments = ['INSTRUMENT- Trombone','INSTRUMENT- Guitar','INSTRUMENT- Flute','INSTRUMENT- Cello','INSTRUMENT- Bassoon','INSTRUMENT- Marimba'];Randomize(Instruments);
+var Bathroom = ['BATHROOM- Toilet','BATHROOM- Shower','BATHROOM- Urinal','BATHROOM- Faucet','BATHROOM- Mirror','BATHROOM- Bathtub']; 
+Randomize(Bathroom);
+var Sport = ['SPORT- Volleyball','SPORT- Baseball','SPORT- Cycling','SPORT- Hockey','SPORT- Soccer','SPORT- Football']; Randomize(Sport);
+var Mammal= ['MAMMAL- Antelope','MAMMAL- Bison','MAMMAL- Lemur','MAMMAL- Hippo','MAMMAL- Elephant','MAMMAL- Panda']; Randomize(Mammal);
+var Breakfast = ['BREAKFAST- Cereal', 'BREAKFAST- Waffles','BREAKFAST- Pancakes','BREAKFAST- Bacon','BREAKFAST- Omelette','BREAKFAST- Toast']; 
+Randomize(Breakfast);// Is this too close to dessert
+var Transit = ['TRANSIT- Car','TRANSIT- Airplane','TRANSIT- Bus','TRANSIT- Helicopter','TRANSIT- Subway','TRANSIT- Train',]; Randomize(Transit);
+var Dining = ['DINING- Bowl','DINING- Spoon','DINING- Knife','DINING- Plate','DINING- Napkin','DINING- Fork']; Randomize(Dining);
+var Shoe= ['SHOE- Heels','SHOE- Flats','SHOE- Boots','SHOE- Clogs','SHOE- Loafers','SHOE- Sandals']; Randomize(Shoe);
+var Camping= ['CAMPING- Tent','CAMPING- Lantern','CAMPING- Hammock','CAMPING- Backpack','CAMPING- Compass','CAMPING- Flashlight']; 
+Randomize(Camping);
+var Dessert = ['DESSERT- Eclair','DESSERT- Brownie','DESSERT- Cookie','DESSERT- Macaron','DESSERT- Tiramisu','DESSERT- Donut']; Randomize(Dessert);
+var Drink = ['DRINK- Milk','DRINK- Soda','DRINK- Wine','DRINK- Beer','DRINK- Juice','DRINK- Coffee']; Randomize(Drink);
+var Applicance= ['APPLIANCE- Grill','APPLIANCE- Stove','APPLIANCE- Oven','APPLIANCE- Microwave','APPLIANCE- Fridge','APPLIANCE- Blender']; 
+Randomize(Applicance);
+var Clothing = ['CLOTHING- Cardigan','CLOTHING- Jacket','CLOTHING- Shirt','CLOTHING- Pants','CLOTHING- Blouse','CLOTHING- Dress']; 
+Randomize(Clothing);
+
+var Categories = [
+Fruit,
+Veggie,
+Fish,
+Tool,
+Flower,
+Bathroom,
+Instruments,
+Sport,
+Breakfast,
+Transit,
+Dining,
+Shoe,
+Camping,
+Dessert,
+Drink,
+Applicance,
+Clothing,
+Mammal
+]; Randomize(Categories)
+//Clone "Categories" to new array "CategoryImgs", so you can load all 'related' images easily
+var CategoryImgs = []
+    for (let i = 0; i < Categories.length; i++)
+      CategoryImgs[i] = Categories[i].slice();
+    //Now add  string paths to CategoryImgs so you can load images easily
+      for (let i = 0; i < CategoryImgs.length; i++) {
+        for (let j = 0; j < CategoryImgs[i].length; j++) {
+          CategoryImgs[i][j] = 'inhib/related/' + CategoryImgs[i][j] + '.png';
+          CategoryImgs[i][j] = CategoryImgs[i][j].replace(" ", "_") 
+  }
+}
+
+//Now create CategoryTest 
+var CategoryTest = []; 
+    for (let i = 0; i < Categories.length; i++)
+      CategoryTest[i] = Categories[i].slice();
+    //Now declare "FRUIT- Apple" to become "FRUIT- A" and "VEGETABLE- Kale" to become "VEGETABLE- K"
+      for (let i = 0; i < CategoryTest.length; i++) {//i=1 for ConditionA(Control) so [0] is Control/Condition A
+        for (let j = 0; j < CategoryTest[i].length; j++) {
+          CategoryTest[i][j] = CategoryTest[i][j].split(" ")[0] + CategoryTest[i][j].split(" ")[1].substr(0,1)
+  }
+}
+
+var CategoryPilot = [];
+for (let i = 6; i < Categories.length; i++) {
+  CategoryPilot[i - 6] = Categories[i].slice(0,2);  // Create a copy of each subarray
+}
+for (let i = 0; i < CategoryPilot.length; i++) {
+  for (let j = 0; j < CategoryPilot[i].length; j++) {
+    CategoryPilot[i][j] = 'inhib/related/' + CategoryPilot[i][j] + '.png';
+    CategoryPilot[i][j] = CategoryPilot[i][j].replace(" ", "_") 
+  }
+}
+
+/*Load Unrelated Images*/
+var UnImgs =[
+'inhib/unrelated/desert1.png','inhib/unrelated/desert2.png', 'inhib/unrelated/desert3.png', 'inhib/unrelated/desert4.png', 'inhib/unrelated/desert5.png', 'inhib/unrelated/desert6.png',
+'inhib/unrelated/umb1.png','inhib/unrelated/umb2.png','inhib/unrelated/umb3.png','inhib/unrelated/umb4.png','inhib/unrelated/umb5.png','inhib/unrelated/umb6.png',
+'inhib/unrelated/Fir1.png','inhib/unrelated/Fir2.png','inhib/unrelated/Fir3.png','inhib/unrelated/Fir4.png','inhib/unrelated/Fir5.png','inhib/unrelated/Fir6.png',
+'inhib/unrelated/chair1.png','inhib/unrelated/chair2.png','inhib/unrelated/chair3.png','inhib/unrelated/chair4.png','inhib/unrelated/chair5.png','inhib/unrelated/chair6.png',
+'inhib/unrelated/door1.png','inhib/unrelated/door2.png','inhib/unrelated/door3.png','inhib/unrelated/door4.png','inhib/unrelated/door5.png','inhib/unrelated/door6.png',
+'inhib/unrelated/sg1.png','inhib/unrelated/sg2.png','inhib/unrelated/sg3.png','inhib/unrelated/sg4.png','inhib/unrelated/sg5.png','inhib/unrelated/sg6.png',
+'inhib/unrelated/tc1.png','inhib/unrelated/tc2.png','inhib/unrelated/tc3.png','inhib/unrelated/tc4.png','inhib/unrelated/tc5.png','inhib/unrelated/tc6.png',
+'inhib/unrelated/t1.png','inhib/unrelated/t2.png','inhib/unrelated/t3.png','inhib/unrelated/t4.png','inhib/unrelated/t5.png','inhib/unrelated/t6.png',
+'inhib/unrelated/r1.png','inhib/unrelated/r2.png','inhib/unrelated/r3.png','inhib/unrelated/r4.png','inhib/unrelated/r5.png','inhib/unrelated/r6.png',
+'inhib/unrelated/p1.png','inhib/unrelated/p2.png','inhib/unrelated/p3.png','inhib/unrelated/p4.png','inhib/unrelated/p5.png','inhib/unrelated/p6.png',
+'inhib/unrelated/m1.png','inhib/unrelated/m2.png','inhib/unrelated/m3.png','inhib/unrelated/m4.png','inhib/unrelated/m5.png','inhib/unrelated/m6.png',
+'inhib/unrelated/lp1.png','inhib/unrelated/lp2.png','inhib/unrelated/lp3.png','inhib/unrelated/lp4.png','inhib/unrelated/lp5.png','inhib/unrelated/lp6.png',
+'inhib/unrelated/i1.png','inhib/unrelated/i2.png','inhib/unrelated/i3.png','inhib/unrelated/i4.png','inhib/unrelated/i5.png','inhib/unrelated/i6.png',
+'inhib/unrelated/cloud1.png','inhib/unrelated/cloud2.png','inhib/unrelated/cloud3.png','inhib/unrelated/cloud4.png','inhib/unrelated/cloud5.png','inhib/unrelated/cloud6.png',
+'inhib/unrelated/clock1.png','inhib/unrelated/clock2.png','inhib/unrelated/clock3.png','inhib/unrelated/clock4.png','inhib/unrelated/clock5.png','inhib/unrelated/clock6.png',
+'inhib/unrelated/c1.png','inhib/unrelated/c2.png','inhib/unrelated/c3.png','inhib/unrelated/c4.png','inhib/unrelated/c5.png','inhib/unrelated/c6.png',
+'inhib/unrelated/b1.png','inhib/unrelated/b2.png','inhib/unrelated/b3.png','inhib/unrelated/b4.png','inhib/unrelated/b5.png','inhib/unrelated/b6.png',
+'inhib/unrelated/box1.png','inhib/unrelated/box2.png','inhib/unrelated/box3.png','inhib/unrelated/box4.png','inhib/unrelated/box5.png','inhib/unrelated/box6.png'
+]; Randomize(UnImgs);
+
+/* create timeline */
+  var timeline = [];
+
+    /* initialize jsPsych */
+    var jsPsych = initJsPsych({
+      override_safe_mode: true, 
+      on_finish: function() {
+        jsPsych.data.displayData('csv');
+      }
+    });
+
+var preload = {
+      type: jsPsychPreload,
+      images: UnImgs , CategoryImgs
+    };
+    timeline.push(preload);
+
+//Declare Study Categories[#] to respective condition, plugins cannot read netsed arrays
+var StuConA1 = Categories[0];
+var StuConA2 = Categories[1];
+var StuConA3 = Categories[2];
+var StuConB1 = Categories[3];
+var StuConB2 = Categories[4];
+var StuConB3 = Categories[5];
+var StuConC1 = Categories[6];
+var StuConC2 = Categories[7];
+var StuConC3 = Categories[8];
+var StuConD1 = Categories[9].concat(Categories[10]);//D1 = 0-5, D2 = 6-11;
+var StuConD2 = Categories[11].concat(Categories[12]);//D1 = 0-5, D2 = 6-11;
+var StuConD3 = Categories[13].concat(Categories[14]);//D1 = 0-5, D2 = 6-11;
+var StuConE1 = Categories[15];
+var StuConE2 = Categories[16];
+var StuConE3 = Categories[17];
+//Declare Test Categories
+var TestConA1 = CategoryTest[0];
+var TestConA2 = CategoryTest[1];
+var TestConA3 = CategoryTest[2];
+var TestConB1 = CategoryTest[3];
+var TestConB2 = CategoryTest[4];
+var TestConB3 = CategoryTest[5];
+var TestConC1 = CategoryTest[6];
+var TestConC2 = CategoryTest[7];
+var TestConC3 = CategoryTest[8];
+var TestConD1 = CategoryTest[9].concat(CategoryTest[10])// D1 is normal, D2 show D1 cue and test D2;
+var TestConD2 = CategoryTest[11].concat(CategoryTest[12])// D1 is normal, D2 show D1 cue and test D2;
+var TestConD3 = CategoryTest[13].concat(CategoryTest[14])// D1 is normal, D2 show D1 cue and test D2;
+var TestConE1 = CategoryTest[15];
+var TestConE2 = CategoryTest[16];
+var TestConE3 = CategoryTest[17];
+//Declare Category Picture Imgs
+var PicC1 = CategoryImgs[6];
+var PicC2 = CategoryImgs[7];
+var PicC3 = CategoryImgs[8];
+var PicD1 = CategoryImgs[9].concat(CategoryImgs[10]);
+var PicD2 = CategoryImgs[11].concat(CategoryImgs[12]);
+var PicD3 = CategoryImgs[13].concat(CategoryImgs[14]);
+var PicE1 = CategoryImgs[15];
+var PicE2 = CategoryImgs[16];
+var PicE3 = CategoryImgs[17];
+
+Randomize(UnImgs)
+
+var welcome ={
+  type: jsPsychHtmlKeyboardResponse,
+  stimulus: 
+    `<p>Welcome to the experiment.   
+     <p>This will take approximately 45 minutes. <p>
+     <p>Press any key to advance to the next set of instructions.</p>`}
+timeline.push(welcome);
+
+var instructions ={
+  type: jsPsychHtmlKeyboardResponse,
+  stimulus: 
+    `<p>In this experiment, you will see a series of pictures displayed for half a second followed by a word for four seconds. 
+    <p>Your job is to remember all the words you see to the best of your ability. <p>
+    <p>Later you will be tested with a word's first letter and asked to type the entire word beginning with that letter. <p>
+    <p>Press any key to begin.</p>`};
+timeline.push(instructions); 
+
+var early_study ={
+  timeline:[
+    {
+      type: jsPsychImageKeyboardResponse,
+      stimulus: jsPsych.timelineVariable('Img'),
+      choices: "NO_KEYS",
+      trial_duration: 500,
+      stimulus_height:250
+    },
+    {
+      type: jsPsychHtmlKeyboardResponse,
+      stimulus: jsPsych.timelineVariable('item'),
+      choices: "NO_KEYS",
+      trial_duration: 4000
+    }],
+  timeline_variables:[
+  //ConA
+    {Img: UnImgs[0], item: StuConA1[0]},
+    {Img: UnImgs[1], item: StuConA1[1]},
+    {Img: UnImgs[2], item: StuConA1[2]},
+    {Img: UnImgs[3], item: StuConA1[3]},
+    {Img: UnImgs[4], item: StuConA2[0]},
+    {Img: UnImgs[5], item: StuConA2[1]},
+    {Img: UnImgs[6], item: StuConA2[2]},
+    {Img: UnImgs[7], item: StuConA2[3]},
+    {Img: UnImgs[8], item: StuConA3[0]},
+    {Img: UnImgs[9], item: StuConA3[1]},
+    {Img: UnImgs[10], item: StuConA3[2]},
+    {Img: UnImgs[11], item: StuConA3[3]},
+  //ConB
+    {Img: UnImgs[12], item: StuConB1[0]},
+    {Img: UnImgs[13], item: StuConB1[1]},
+    {Img: UnImgs[14], item: StuConB1[2]},
+    {Img: UnImgs[15], item: StuConB1[3]},
+    {Img: UnImgs[16], item: StuConB2[0]},
+    {Img: UnImgs[17], item: StuConB2[1]},
+    {Img: UnImgs[18], item: StuConB2[2]},
+    {Img: UnImgs[19], item: StuConB2[3]},
+    {Img: UnImgs[20], item: StuConB3[0]},
+    {Img: UnImgs[21], item: StuConB3[1]},
+    {Img: UnImgs[22], item: StuConB3[2]},
+    {Img: UnImgs[23], item: StuConB3[3]},
+  //ConC
+    {Img: UnImgs[24], item: StuConC1[0]},
+    {Img: UnImgs[25], item: StuConC1[1]},
+    {Img: UnImgs[26], item: StuConC1[2]},
+    {Img: UnImgs[27], item: StuConC1[3]},
+    {Img: UnImgs[28], item: StuConC2[0]},
+    {Img: UnImgs[29], item: StuConC2[1]},
+    {Img: UnImgs[30], item: StuConC2[2]},
+    {Img: UnImgs[31], item: StuConC2[3]},
+    {Img: UnImgs[32], item: StuConC3[0]},
+    {Img: UnImgs[33], item: StuConC3[1]},
+    {Img: UnImgs[34], item: StuConC3[2]},
+    {Img: UnImgs[35], item: StuConC3[3]},
+  //ConD
+    {Img: UnImgs[36], item: StuConD1[0]},
+    {Img: UnImgs[37], item: StuConD1[1]},
+    {Img: UnImgs[38], item: StuConD1[2]},
+    {Img: UnImgs[39], item: StuConD1[3]},
+    {Img: UnImgs[40], item: StuConD1[6]},
+    {Img: UnImgs[41], item: StuConD1[7]},
+    {Img: UnImgs[42], item: StuConD1[8]},
+    {Img: UnImgs[43], item: StuConD1[9]},
+    {Img: UnImgs[44], item: StuConD2[0]},
+    {Img: UnImgs[45], item: StuConD2[1]},
+    {Img: UnImgs[46], item: StuConD2[2]},
+    {Img: UnImgs[47], item: StuConD2[3]},
+    {Img: UnImgs[48], item: StuConD2[6]},
+    {Img: UnImgs[49], item: StuConD2[7]},
+    {Img: UnImgs[50], item: StuConD2[8]},
+    {Img: UnImgs[51], item: StuConD2[9]},
+    {Img: UnImgs[52], item: StuConD3[0]},
+    {Img: UnImgs[53], item: StuConD3[1]},
+    {Img: UnImgs[54], item: StuConD3[2]},
+    {Img: UnImgs[55], item: StuConD3[3]},
+    {Img: UnImgs[56], item: StuConD3[6]},
+    {Img: UnImgs[57], item: StuConD3[7]},
+    {Img: UnImgs[58], item: StuConD3[8]},
+    {Img: UnImgs[59], item: StuConD3[9]},
+  //ConE
+    {Img: UnImgs[60], item: StuConE1[0]},
+    {Img: UnImgs[61], item: StuConE1[1]},
+    {Img: UnImgs[62], item: StuConE1[2]},
+    {Img: UnImgs[63], item: StuConE1[3]},
+    {Img: UnImgs[64], item: StuConE2[0]},
+    {Img: UnImgs[65], item: StuConE2[1]},
+    {Img: UnImgs[66], item: StuConE2[2]},
+    {Img: UnImgs[67], item: StuConE2[3]},
+    {Img: UnImgs[68], item: StuConE3[0]},
+    {Img: UnImgs[69], item: StuConE3[1]},
+    {Img: UnImgs[70], item: StuConE3[2]},
+    {Img: UnImgs[71], item: StuConE3[3]},
+], randomize_order: true}
+timeline.push(early_study);
+
+/*
+
+var preload5 = {
+      type: jsPsychPreload,
+      images: 
+      PicC1[0]+', '+PicC1[1] +','+PicC2[0]+','+PicC2[1]+','+PicC3[0]+','+PicC3[1]+','+
+      PicD1[0]+','+PicD1[1]+','+PicD2[0]+','+PicD2[1]+','+PicD3[0]+','+PicD3[1]+','+
+      PicE1[1]+','+PicE2[1]+','+PicE3[1]
+    };
+
+*/
+
+//Initalize study_test material
+var study_test = {
+  timeline:[
+    {
+      type: jsPsychImageKeyboardResponse,
+      stimulus: jsPsych.timelineVariable('Img'),
+      choices: "NO_KEYS",
+      trial_duration: 500,
+      stimulus_height: 300
+    },
+      {type:jsPsychSurveyText,
+      questions: [{prompt: jsPsych.timelineVariable('item'),}]
+      },
+    {type:jsPsychHtmlKeyboardResponse,
+        stimulus: jsPsych.timelineVariable('Answer'),
+        choices:"NO_KEYS",
+        stimulus_height: 300,
+        trial_duration: 2000
+
+    }
+    //Insert New Plugin here
+  ],
+  timeline_variables: [
+
+  //ConA
+    {Img: UnImgs[72], item: StuConA1[2], Answer: StuConA1[2]},
+    {Img: UnImgs[73], item: StuConA1[3], Answer: StuConA1[3]},
+    {Img: UnImgs[74], item: StuConA2[2], Answer: StuConA2[2]},
+    {Img: UnImgs[75], item: StuConA2[3], Answer: StuConA2[3]},
+    {Img: UnImgs[76], item: StuConA3[2], Answer: StuConA3[2]},
+    {Img: UnImgs[77], item: StuConA3[3], Answer: StuConA3[3]},
+    
+  //ConB
+    {Img: UnImgs[78], item: TestConB1[2], Answer: StuConB1[2]},
+    {Img: UnImgs[79], item: TestConB1[3], Answer: StuConB1[3]},
+    {Img: UnImgs[80], item: TestConB2[2], Answer: StuConB2[2]},
+    {Img: UnImgs[81], item: TestConB2[3], Answer: StuConB2[3]},
+    {Img: UnImgs[82], item: TestConB3[2], Answer: StuConB3[2]},
+    {Img: UnImgs[83], item: TestConB3[3], Answer: StuConB3[3]},
+
+  //ConC, show 0 test 2, show 1 test 3
+    {Img: PicC1[0], item: TestConC1[2], Answer: StuConC1[2]},
+    {Img: PicC1[1], item: TestConC1[3], Answer: StuConC1[3]},
+    {Img: PicC2[0], item: TestConC2[2], Answer: StuConC2[2]},
+    {Img: PicC2[1], item: TestConC2[3], Answer: StuConC2[3]},
+    {Img: PicC3[0], item: TestConC3[2], Answer: StuConC3[2]},
+    {Img: PicC3[1], item: TestConC3[3], Answer: StuConC3[3]},
+    
+  //ConD
+//First D
+    //Cue Unrelated- Show Item D1
+      {Img: UnImgs[84], item: TestConD1[2], Answer: StuConD1[2]},
+      {Img: UnImgs[85], item: TestConD1[3], Answer: StuConD1[3]},
+    //Cue Partner categoryD1- Show Category D2
+      {Img: PicD1[0], item: TestConD1[8], Answer: StuConD1[8]},
+      {Img: PicD1[1], item: TestConD1[9], Answer: StuConD1[9]},
+      
+//Second D
+      {Img: UnImgs[86], item: TestConD2[2], Answer: StuConD2[2]},
+      {Img: UnImgs[87], item: TestConD2[3], Answer: StuConD2[3]},
+    //Cue Partner categoryD1- Show Category D2
+      {Img: PicD2[0], item: TestConD2[8], Answer: StuConD2[8]},
+      {Img: PicD2[1], item: TestConD2[9], Answer: StuConD2[9]},
+      
+//Third D
+      {Img: UnImgs[88], item: TestConD3[2], Answer: StuConD3[2]},
+      {Img: UnImgs[89], item: TestConD3[3], Answer: StuConD3[3]},
+    //Cue Partner categoryD1- Show Category D2
+      {Img: PicD3[0], item: TestConD3[8], Answer: StuConD3[8]},
+      {Img: PicD3[1], item: TestConD3[9], Answer: StuConD3[9]},
+  //ConE, What happens to the 0, the first item in the category? is what is being tested
+      {Img: PicE1[1], item: TestConE1[2], Answer: StuConE1[2]},
+      {Img: PicE1[1], item: TestConE1[3], Answer: StuConE1[3]},
+      {Img: PicE2[1], item: TestConE2[2], Answer: StuConE2[2]},
+      {Img: PicE2[1], item: TestConE2[3], Answer: StuConE2[3]},
+      {Img: PicE3[1], item: TestConE3[2], Answer: StuConE3[2]},
+      {Img: PicE3[1], item: TestConE3[3], Answer: StuConE3[3]}
+      ],
+    randomize_order: true, repetitions: 2}
+timeline.push(study_test);
+
+var late_study ={
+  timeline: [
+  {
+    type: jsPsychImageKeyboardResponse,
+    stimulus: jsPsych.timelineVariable('Img'),
+    choices: "NO_KEYS",
+    trial_duration: 500,
+    stimulus_height: 300
+  },
+  {
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: jsPsych.timelineVariable('item'),
+    choices: "NO_KEYS",
+    trial_duration: 4000
+  }],
+  timeline_variables: [
+    //ConA
+      {Img: UnImgs[90], item: StuConA1[4]},
+      {Img: UnImgs[91], item: StuConA1[5]},
+      {Img: UnImgs[92], item: StuConA2[4]},
+      {Img: UnImgs[93], item: StuConA2[5]},
+      {Img: UnImgs[94], item: StuConA3[4]},
+      {Img: UnImgs[95], item: StuConA3[5]},
+
+    //ConB
+      {Img: UnImgs[96], item: StuConB1[4]},
+      {Img: UnImgs[97], item: StuConB1[5]},
+      {Img: UnImgs[98], item: StuConB2[4]},
+      {Img: UnImgs[99], item: StuConB2[5]},
+      {Img: UnImgs[100], item: StuConB3[4]},
+      {Img: UnImgs[101], item: StuConB3[5]},
+    //ConC
+      {Img: UnImgs[102], item: StuConC1[4]},
+      {Img: UnImgs[103], item: StuConC1[5]},
+      {Img: UnImgs[104], item: StuConC2[4]},
+      {Img: UnImgs[105], item: StuConC2[5]},
+      {Img: UnImgs[106], item: StuConC3[4]},
+      {Img: UnImgs[107], item: StuConC3[5]},
+    //ConD 
+      //D1
+        {Img: UnImgs[0], item: StuConD1[4]},
+        {Img: UnImgs[1], item: StuConD1[5]},
+        {Img: UnImgs[2], item: StuConD2[4]},
+        {Img: UnImgs[3], item: StuConD2[5]},
+        {Img: UnImgs[4], item: StuConD3[4]},
+        {Img: UnImgs[5], item: StuConD3[5]},
+      //D2
+        {Img: UnImgs[6], item: StuConD1[10]},
+        {Img: UnImgs[7], item: StuConD1[11]},
+        {Img: UnImgs[8], item: StuConD2[10]},
+        {Img: UnImgs[9], item: StuConD2[11]},
+        {Img: UnImgs[10], item: StuConD3[10]},
+        {Img: UnImgs[11], item: StuConD3[11]},
+    //ConE
+        {Img: UnImgs[12], item: StuConE1[4]},
+        {Img: UnImgs[13], item: StuConE1[5]},
+        {Img: UnImgs[14], item: StuConE2[4]},
+        {Img: UnImgs[15], item: StuConE2[5]},
+        {Img: UnImgs[16], item: StuConE3[4]},
+        {Img: UnImgs[17], item: StuConE3[5]},
+],
+randomize_order: true}
+timeline.push(late_study);
+
+//Create Final test Order scrambled, answer key, and shuffle all images//
+var TestUnImgs = jsPsych.randomization.shuffle(UnImgs);
+var Answers = (StuConA1).concat(StuConA2).concat(StuConA3).concat(StuConB1).concat(StuConB2).concat(StuConB3).concat(StuConC1).concat(StuConC2).concat(StuConC3).concat(StuConD1).concat(StuConD2).concat(StuConD3).concat(StuConE1).concat(StuConE2).concat(StuConE3)
+//Now initalzie a random version of answers, this will be the basis for the new var, Randomizedanswers
+var Ranswers = jsPsych.randomization.shuffle(Answers);
+var Randomizedanswers = []; 
+    for (let i = 0; i < Ranswers.length; i++)
+    Randomizedanswers[i] = Ranswers[i].slice();
+//Now declare "FRUIT- Apple" to become "FRUIT- A" and "VEGETABLE- Kale" to become "VEGETABLE- K"
+    for (let i = 0; i < Randomizedanswers.length; i++) 
+        Randomizedanswers[i] = Randomizedanswers[i].split(" ")[0] + Randomizedanswers[i].split(" ")[1].substr(0,1)
+
+var FinalIns ={
+  type: jsPsychHtmlKeyboardResponse,
+  stimulus: 
+    `<p>This is the final phase. 
+    <p>You will have 10 seconds to respond to each prompt<p>
+    <p>You will be tested with a word's first letter and asked to type the entire word beginning with that letter.<p>
+    <p>Press any key to begin.</p>`};
+timeline.push(FinalIns); 
+
+var final_test = {
+  timeline: [
+    {
+      type: jsPsychImageKeyboardResponse,
+      stimulus: jsPsych.timelineVariable('Img'),
+      choices: "ALL_KEYS",
+      trial_duration: 500,
+      stimulus_height:300
+    },
+    {
+      type:jsPsychSurveyTextTimeout,
+      questions: [{prompt: jsPsych.timelineVariable('item'),}],
+      trial_duration: 10000,
+    }],
+  timeline_variables: 
+  [
+    {Img: TestUnImgs[0], item:Randomizedanswers[0]},
+    {Img: TestUnImgs[1], item:Randomizedanswers[1]},
+    {Img: TestUnImgs[2], item:Randomizedanswers[2]},
+    {Img: TestUnImgs[3], item:Randomizedanswers[3]},
+    {Img: TestUnImgs[4], item:Randomizedanswers[4]},
+    {Img: TestUnImgs[5], item:Randomizedanswers[5]},
+    {Img: TestUnImgs[6], item:Randomizedanswers[6]},
+    {Img: TestUnImgs[7], item:Randomizedanswers[7]},
+    {Img: TestUnImgs[8], item:Randomizedanswers[8]},
+    {Img: TestUnImgs[9], item:Randomizedanswers[9]},
+    {Img: TestUnImgs[10], item:Randomizedanswers[10]},
+    {Img: TestUnImgs[11], item:Randomizedanswers[11]},
+    {Img: TestUnImgs[12], item:Randomizedanswers[12]},
+    {Img: TestUnImgs[13], item:Randomizedanswers[13]},
+    {Img: TestUnImgs[14], item:Randomizedanswers[14]},
+    {Img: TestUnImgs[15], item:Randomizedanswers[15]},
+    {Img: TestUnImgs[16], item:Randomizedanswers[16]},
+    {Img: TestUnImgs[17], item:Randomizedanswers[17]},
+    {Img: TestUnImgs[18], item:Randomizedanswers[18]},
+    {Img: TestUnImgs[19], item:Randomizedanswers[19]},
+    {Img: TestUnImgs[20], item:Randomizedanswers[20]},
+    {Img: TestUnImgs[21], item:Randomizedanswers[21]},
+    {Img: TestUnImgs[22], item:Randomizedanswers[22]},
+    {Img: TestUnImgs[23], item:Randomizedanswers[23]},
+    {Img: TestUnImgs[24], item:Randomizedanswers[24]},
+    {Img: TestUnImgs[25], item:Randomizedanswers[25]},
+    {Img: TestUnImgs[26], item:Randomizedanswers[26]},
+    {Img: TestUnImgs[27], item:Randomizedanswers[27]},
+    {Img: TestUnImgs[28], item:Randomizedanswers[28]},
+    {Img: TestUnImgs[29], item:Randomizedanswers[29]},
+    {Img: TestUnImgs[30], item:Randomizedanswers[30]}, 
+    {Img: TestUnImgs[31], item:Randomizedanswers[31]},
+    {Img: TestUnImgs[32], item:Randomizedanswers[32]},
+    {Img: TestUnImgs[33], item:Randomizedanswers[33]},
+    {Img: TestUnImgs[34], item:Randomizedanswers[34]},
+    {Img: TestUnImgs[35], item:Randomizedanswers[35]},
+    {Img: TestUnImgs[36], item:Randomizedanswers[36]},
+    {Img: TestUnImgs[37], item:Randomizedanswers[37]},
+    {Img: TestUnImgs[38], item:Randomizedanswers[38]},
+    {Img: TestUnImgs[39], item:Randomizedanswers[39]},
+    {Img: TestUnImgs[40], item:Randomizedanswers[40]},
+    {Img: TestUnImgs[41], item:Randomizedanswers[41]},
+    {Img: TestUnImgs[42], item:Randomizedanswers[42]},
+    {Img: TestUnImgs[43], item:Randomizedanswers[43]},
+    {Img: TestUnImgs[44], item:Randomizedanswers[44]},
+    {Img: TestUnImgs[45], item:Randomizedanswers[45]},
+    {Img: TestUnImgs[46], item:Randomizedanswers[46]},
+    {Img: TestUnImgs[47], item:Randomizedanswers[47]},
+    {Img: TestUnImgs[48], item:Randomizedanswers[48]},
+    {Img: TestUnImgs[49], item:Randomizedanswers[49]},
+    {Img: TestUnImgs[50], item:Randomizedanswers[50]},
+    {Img: TestUnImgs[51], item:Randomizedanswers[51]},
+    {Img: TestUnImgs[52], item:Randomizedanswers[52]},
+    {Img: TestUnImgs[53], item:Randomizedanswers[53]},
+    {Img: TestUnImgs[54], item:Randomizedanswers[54]},
+    {Img: TestUnImgs[55], item:Randomizedanswers[55]},
+    {Img: TestUnImgs[56], item:Randomizedanswers[56]},
+    {Img: TestUnImgs[57], item:Randomizedanswers[57]},
+    {Img: TestUnImgs[58], item:Randomizedanswers[58]},
+    {Img: TestUnImgs[59], item:Randomizedanswers[59]},
+    {Img: TestUnImgs[60], item:Randomizedanswers[60]},
+    {Img: TestUnImgs[61], item:Randomizedanswers[61]},
+    {Img: TestUnImgs[62], item:Randomizedanswers[62]},
+    {Img: TestUnImgs[63], item:Randomizedanswers[63]},
+    {Img: TestUnImgs[64], item:Randomizedanswers[64]},
+    {Img: TestUnImgs[65], item:Randomizedanswers[65]},
+    {Img: TestUnImgs[66], item:Randomizedanswers[66]},
+    {Img: TestUnImgs[67], item:Randomizedanswers[67]},
+    {Img: TestUnImgs[68], item:Randomizedanswers[68]},
+    {Img: TestUnImgs[69], item:Randomizedanswers[69]},
+    {Img: TestUnImgs[70], item:Randomizedanswers[70]},
+    {Img: TestUnImgs[71], item:Randomizedanswers[71]},
+    {Img: TestUnImgs[72], item:Randomizedanswers[72]},
+    {Img: TestUnImgs[73], item:Randomizedanswers[73]},
+    {Img: TestUnImgs[74], item:Randomizedanswers[74]},
+    {Img: TestUnImgs[75], item:Randomizedanswers[75]},
+    {Img: TestUnImgs[76], item:Randomizedanswers[76]},
+    {Img: TestUnImgs[77], item:Randomizedanswers[77]},
+    {Img: TestUnImgs[78], item:Randomizedanswers[78]},
+    {Img: TestUnImgs[79], item:Randomizedanswers[79]},
+    {Img: TestUnImgs[80], item:Randomizedanswers[80]},
+    {Img: TestUnImgs[81], item:Randomizedanswers[81]},
+    {Img: TestUnImgs[82], item:Randomizedanswers[82]},
+    {Img: TestUnImgs[83], item:Randomizedanswers[83]},
+    {Img: TestUnImgs[84], item:Randomizedanswers[84]},
+    {Img: TestUnImgs[85], item:Randomizedanswers[85]},
+    {Img: TestUnImgs[86], item:Randomizedanswers[86]},
+    {Img: TestUnImgs[87], item:Randomizedanswers[87]},
+    {Img: TestUnImgs[88], item:Randomizedanswers[88]},
+    {Img: TestUnImgs[89], item:Randomizedanswers[89]},
+    {Img: TestUnImgs[90], item:Randomizedanswers[90]},
+    {Img: TestUnImgs[91], item:Randomizedanswers[91]},
+    {Img: TestUnImgs[92], item:Randomizedanswers[92]},
+    {Img: TestUnImgs[93], item:Randomizedanswers[93]},
+    {Img: TestUnImgs[94], item:Randomizedanswers[94]},
+    {Img: TestUnImgs[95], item:Randomizedanswers[95]},
+    {Img: TestUnImgs[96], item:Randomizedanswers[96]},
+    {Img: TestUnImgs[97], item:Randomizedanswers[97]},
+    {Img: TestUnImgs[98], item:Randomizedanswers[98]},
+    {Img: TestUnImgs[99], item:Randomizedanswers[99]},
+    {Img: TestUnImgs[100], item:Randomizedanswers[100]},
+    {Img: TestUnImgs[101], item:Randomizedanswers[101]},
+    {Img: TestUnImgs[102], item:Randomizedanswers[102]},
+    {Img: TestUnImgs[103], item:Randomizedanswers[103]},
+    {Img: TestUnImgs[104], item:Randomizedanswers[104]},
+    {Img: TestUnImgs[105], item:Randomizedanswers[105]},
+    {Img: TestUnImgs[106], item:Randomizedanswers[106]},
+    {Img: TestUnImgs[107], item:Randomizedanswers[107]},
+]}
+timeline.push(final_test);
+
+var TestOrder = {
+timeline: [
+  {
+    type: jsPsychImageKeyboardResponse,
+    stimulus: Ranswers,
+    choices: "NO_KEYS",
+  trial_duration: 10
+  }]}
+timeline.push(TestOrder);
+
+var AnswerKey = {
+timeline: [
+  {
+    type: jsPsychImageKeyboardResponse,
+    stimulus: Categories,
+    choices: "NO_KEYS",
+    trial_duration: 10
+  }]}
+timeline.push(AnswerKey);
+
+var final_trial = {
+  type: jsPsychHtmlKeyboardResponse,
+  stimulus: `<p>You've finished the last task. Thanks for participating!</p>`,
+  choices: "ALL_KEYS"
+}
+timeline.push(final_trial);
+
+/* start the experiment */
+jsPsych.run(timeline);
+</script>
+</html>
