@@ -4,7 +4,7 @@
     <title>Inhibition</title>
     <script type="text/javascript" src="lib/vendors/jspsych-7.1.2/jspsych.js"></script>
     <link href="https://unpkg.com/jspsych@7.0.0/css/jspsych.css" rel="stylesheet" type="text/css" />
-    <script src="./Plugin/Timeout3.js"></script>
+    <script src="./Plugin/Timeout2.js"></script>
     <script src="https://unpkg.com/jspsych@7.3.1"></script>
     <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@1.1.2"></script>
     <script src="https://unpkg.com/@jspsych/plugin-image-keyboard-response@1.1.2"></script>
@@ -17,14 +17,16 @@
   <script>
 
 /*
-  Public version for GitHub. Differences from the version run with participants:
-    - Removed Prolific ID capture, the Pavlovia data connection, and the Prolific
+  Study 1. Public version for GitHub. Removed from the version run with participants:
+    - Removed the IRB form, Prolific ID capture, the Pavlovia data connection, and the Prolific
       completion link.
-  Requires the local files Plugin/Timeout3.js and lib/vendors/jspsych-7.1.2/jspsych.js.
+    - The final screen now ends on a key press so the data are displayed (previously
+      Pavlovia saved the data before this screen).
+  Requires the local files Plugin/Timeout2.js and lib/vendors/jspsych-7.1.2/jspsych.js.
 */
 
 //Initialize jsPsych
- var jsPsych = initJsPsych({
+var jsPsych = initJsPsych({
   override_safe_mode: true, 
   on_finish: function() {jsPsych.data.displayData('csv');}});
 
@@ -32,223 +34,273 @@ function Randomize(array) {
   array.sort(() => Math.random() - 0.5);
 }
 
-// Load Categories
-
-var FRUIT = ['FRUIT- Cherry','FRUIT- Kiwi','FRUIT- Banana','FRUIT- Peach','FRUIT- Grapes','FRUIT- Lemon','FRUIT- Mango','FRUIT- Apricot']; Randomize(FRUIT);
-var INDUSTRY = ['INDUSTRY- Agriculture','INDUSTRY- Banking','INDUSTRY- Tourism','INDUSTRY- Fashion','INDUSTRY- Gaming','INDUSTRY- Media','INDUSTRY- Insurance','INDUSTRY- Retail']; Randomize(INDUSTRY);
-var FISH = ['FISH- Shark','FISH- Tuna','FISH- Bass','FISH- Guppy','FISH- Koi','FISH- Eel','FISH- Carp','FISH- Mackerel']; Randomize(FISH);
-var METAL = ['METAL- Chrome','METAL- Platinum','METAL- Gold', 'METAL- Silver','METAL- Tungsten','METAL- Iron','METAL- Nickel','METAL- Lithium']; Randomize(METAL);
-var TREE = ['TREE- Oak','TREE- Ash','TREE- Sequoia','TREE- Willow','TREE- Redwood','TREE- Birch','TREE- Maple','TREE- Cypress']; Randomize(TREE);
-var ALCOHOL = ['ALCOHOL- Gin','ALCOHOL- Tequila','ALCOHOL- Vodka','ALCOHOL- Brandy','ALCOHOL- Whiskey','ALCOHOL- Scotch','ALCOHOL- Rum','ALCOHOL- Mead']; Randomize(ALCOHOL);
-var SPORT = ['SPORT- Boxing','SPORT- Archery','SPORT- Golf','SPORT- Cricket','SPORT- Rugby','SPORT- Tennis','SPORT- Diving','SPORT- Skiing']; Randomize(SPORT);
-var TOOL = ['TOOL- Hammer','TOOL- Wrench','TOOL- Chainsaw','TOOL- Screw','TOOL- Tweezers','TOOL- Drill','TOOL- Nail','TOOL- Pliers']; Randomize(TOOL);
-var HYDROFEATURE =['HYDROFEATURE- River','HYDROFEATURE- Lake','HYDROFEATURE- Pond','HYDROFEATURE- Ocean','HYDROFEATURE- Sea','HYDROFEATURE- Gulf','HYDROFEATURE- Waterfall','HYDROFEATURE- Canal'];Randomize(HYDROFEATURE)
-var FLOWER = ['FLOWER- Rose','FLOWER- Tulip','FLOWER- Daisy','FLOWER- Lavender','FLOWER- Buttercup','FLOWER- Jasmine','FLOWER- Orchid','FLOWER- Camellia']; Randomize(FLOWER);
-var BATHROOM = ['BATHROOM- Toilet','BATHROOM- Shower','BATHROOM- Urinal','BATHROOM- Faucet','BATHROOM- Mirror','BATHROOM- Bathtub','BATHROOM- Razor','BATHROOM- Loofah']; Randomize(BATHROOM)
-var INSTRUMENT = ['INSTRUMENT- Trombone','INSTRUMENT- Guitar','INSTRUMENT- Flute','INSTRUMENT- Cello','INSTRUMENT- Saxophone','INSTRUMENT- Drums','INSTRUMENT- Harp','INSTRUMENT- Bassoon']; Randomize(INSTRUMENT);
-var MAMMAL= ['MAMMAL- Bison','MAMMAL- Lemur','MAMMAL- Hippo','MAMMAL- Elephant','MAMMAL- Panda','MAMMAL- Tiger','MAMMAL- Giraffe','MAMMAL- Koala']; Randomize(MAMMAL);
-var TRANSIT = ['TRANSIT- Car','TRANSIT- Airplane','TRANSIT- Bus','TRANSIT- Helicopter','TRANSIT- Subway','TRANSIT- Train','TRANSIT- Yacht','TRANSIT- Motorcycle']; Randomize(TRANSIT);
-var DESSERT = ['DESSERT- Brownie','DESSERT- Cookie','DESSERT- Macaron','DESSERT- Tiramisu','DESSERT- Donut','DESSERT- Pie','DESSERT- Flan','DESSERT- Eclair']; Randomize(DESSERT);
-var FURNITURE = ['FURNITURE- Bookshelf','FURNITURE- Cabinet','FURNITURE- Desk','FURNITURE- Futon','FURNITURE- Rug','FURNITURE- Sofa','FURNITURE- Table','FURNITURE- Wardrobe'];Randomize(FURNITURE)
+//Declare CATEGORY- Items
+var Fruit = ['FRUIT- Cherry','FRUIT- Kiwi','FRUIT- Banana','FRUIT- Apple','FRUIT- Peach','FRUIT- Grapes']; Randomize(Fruit);
+var Fish = ['FISH- Barracuda','FISH- Shark','FISH- Tuna','FISH- Octopus','FISH- Guppy','FISH- Mackerel']; Randomize(Fish);
+var Tool = ['TOOL- Hammer','TOOL- Wrench','TOOL- Chainsaw','TOOL- Plunger','TOOL- Screw','TOOL- Tweezers']; Randomize(Tool);
+var Flower = ['FLOWER- Rose','FLOWER- Tulip','FLOWER- Daisy','FLOWER- Lavender','FLOWER- Buttercup','FLOWER- Jasmine']; Randomize(Flower);
+var Instruments = ['INSTRUMENT- Trombone','INSTRUMENT- Guitar','INSTRUMENT- Flute','INSTRUMENT- Cello','INSTRUMENT- Bassoon','INSTRUMENT- Marimba'];Randomize(Instruments);
+var Bathroom = ['BATHROOM- Toilet','BATHROOM- Shower','BATHROOM- Urinal','BATHROOM- Faucet','BATHROOM- Mirror','BATHROOM- Bathtub']; 
+Randomize(Bathroom);
+var Sport = ['SPORT- Volleyball','SPORT- Baseball','SPORT- Cycling','SPORT- Hockey','SPORT- Soccer','SPORT- Football']; Randomize(Sport);
+var Mammal= ['MAMMAL- Antelope','MAMMAL- Bison','MAMMAL- Lemur','MAMMAL- Hippo','MAMMAL- Elephant','MAMMAL- Panda']; Randomize(Mammal);
+var Breakfast = ['BREAKFAST- Cereal', 'BREAKFAST- Waffles','BREAKFAST- Pancakes','BREAKFAST- Bacon','BREAKFAST- Omelette','BREAKFAST- Toast']; 
+Randomize(Breakfast);
+var Transit = ['TRANSIT- Car','TRANSIT- Airplane','TRANSIT- Bus','TRANSIT- Helicopter','TRANSIT- Subway','TRANSIT- Train',]; Randomize(Transit);
+var Furniture = ['FURNITURE- Bookshelf','FURNITURE- Cabinet','FURNITURE- Desk','FURNITURE- Futon','FURNITURE- Rug','FURNITURE- Sofa'];Randomize(Furniture)
+var Shoe= ['SHOE- Heels','SHOE- Flats','SHOE- Boots','SHOE- Clogs','SHOE- Loafers','SHOE- Sandals']; Randomize(Shoe);
+var Camping= ['CAMPING- Tent','CAMPING- Lantern','CAMPING- Hammock','CAMPING- Backpack','CAMPING- Compass','CAMPING- Flashlight']; 
+Randomize(Camping);
+var Drink = ['DRINK- Milk','DRINK- Soda','DRINK- Wine','DRINK- Beer','DRINK- Juice','DRINK- Coffee']; Randomize(Drink);
+var Applicance= ['APPLIANCE- Grill','APPLIANCE- Stove','APPLIANCE- Oven','APPLIANCE- Microwave','APPLIANCE- Fridge','APPLIANCE- Blender']; 
+Randomize(Applicance);
+var Clothing = ['CLOTHING- Cardigan','CLOTHING- Jacket','CLOTHING- Shirt','CLOTHING- Pants','CLOTHING- Blouse','CLOTHING- Dress']; 
+Randomize(Clothing);
 
 var Categories = [
-  FRUIT,
-  INDUSTRY,
-  FISH,
-  METAL,
-  TREE,
-  ALCOHOL,
-  SPORT,
-  TOOL,
-  HYDROFEATURE,
-  FLOWER,
-  BATHROOM,
-  INSTRUMENT,
-  MAMMAL,
-  TRANSIT,
-  DESSERT,
-  FURNITURE]; 
-  Randomize(Categories);
+Fruit,
+Fish,
+Tool,
+Flower,
+Bathroom,
+Instruments,
+Sport,
+Breakfast,
+Transit,
+Furniture,
+Shoe,
+Camping,
+Drink,
+Applicance,
+Clothing,
+Mammal
+]; Randomize(Categories)
 
+////Preload Images////
 
-// Declare Practice and Final Test Items
+//Load Irrelevant Images
+var UnImgs =[
+'inhib/unrelated/desert1.png','inhib/unrelated/desert2.png', 'inhib/unrelated/desert3.png', 'inhib/unrelated/desert4.png', 'inhib/unrelated/desert5.png', 'inhib/unrelated/desert6.png',
+'inhib/unrelated/umb1.png','inhib/unrelated/umb2.png','inhib/unrelated/umb3.png','inhib/unrelated/umb4.png','inhib/unrelated/umb5.png','inhib/unrelated/umb6.png',
+'inhib/unrelated/Fir1.png','inhib/unrelated/Fir2.png','inhib/unrelated/Fir3.png','inhib/unrelated/Fir4.png','inhib/unrelated/Fir5.png','inhib/unrelated/Fir6.png',
+'inhib/unrelated/chair1.png','inhib/unrelated/chair2.png','inhib/unrelated/chair3.png','inhib/unrelated/chair4.png','inhib/unrelated/chair5.png','inhib/unrelated/chair6.png',
+'inhib/unrelated/door1.png','inhib/unrelated/door2.png','inhib/unrelated/door3.png','inhib/unrelated/door4.png','inhib/unrelated/door5.png','inhib/unrelated/door6.png',
+'inhib/unrelated/sg1.png','inhib/unrelated/sg2.png','inhib/unrelated/sg3.png','inhib/unrelated/sg4.png','inhib/unrelated/sg5.png','inhib/unrelated/sg6.png',
+'inhib/unrelated/tc1.png','inhib/unrelated/tc2.png','inhib/unrelated/tc3.png','inhib/unrelated/tc4.png','inhib/unrelated/tc5.png','inhib/unrelated/tc6.png',
+'inhib/unrelated/t1.png','inhib/unrelated/t2.png','inhib/unrelated/t3.png','inhib/unrelated/t4.png','inhib/unrelated/t5.png','inhib/unrelated/t6.png',
+'inhib/unrelated/r1.png','inhib/unrelated/r2.png','inhib/unrelated/r3.png','inhib/unrelated/r4.png','inhib/unrelated/r5.png','inhib/unrelated/r6.png',
+'inhib/unrelated/p1.png','inhib/unrelated/p2.png','inhib/unrelated/p3.png','inhib/unrelated/p4.png','inhib/unrelated/p5.png','inhib/unrelated/p6.png',
+'inhib/unrelated/m1.png','inhib/unrelated/m2.png','inhib/unrelated/m3.png','inhib/unrelated/m4.png','inhib/unrelated/m5.png','inhib/unrelated/m6.png',
+'inhib/unrelated/lp1.png','inhib/unrelated/lp2.png','inhib/unrelated/lp3.png','inhib/unrelated/lp4.png','inhib/unrelated/lp5.png','inhib/unrelated/lp6.png',
+'inhib/unrelated/i1.png','inhib/unrelated/i2.png','inhib/unrelated/i3.png','inhib/unrelated/i4.png','inhib/unrelated/i5.png','inhib/unrelated/i6.png',
+'inhib/unrelated/cloud1.png','inhib/unrelated/cloud2.png','inhib/unrelated/cloud3.png','inhib/unrelated/cloud4.png','inhib/unrelated/cloud5.png','inhib/unrelated/cloud6.png',
+'inhib/unrelated/clock1.png','inhib/unrelated/clock2.png','inhib/unrelated/clock3.png','inhib/unrelated/clock4.png','inhib/unrelated/clock5.png','inhib/unrelated/clock6.png',
+'inhib/unrelated/c1.png','inhib/unrelated/c2.png','inhib/unrelated/c3.png','inhib/unrelated/c4.png','inhib/unrelated/c5.png','inhib/unrelated/c6.png',
+'inhib/unrelated/b1.png','inhib/unrelated/b2.png','inhib/unrelated/b3.png','inhib/unrelated/b4.png','inhib/unrelated/b5.png','inhib/unrelated/b6.png',
+'inhib/unrelated/box1.png','inhib/unrelated/box2.png','inhib/unrelated/box3.png','inhib/unrelated/box4.png','inhib/unrelated/box5.png','inhib/unrelated/box6.png'
+]; Randomize(UnImgs);
+
+//Declare Practice and Final Test Items
     //This clones Categories
 var CategoryTest = []; 
     for (let i = 0; i < Categories.length; i++)
       CategoryTest[i] = Categories[i].slice();
-// Now declare "FRUIT- Apple" to become "FRUIT- A" and "VEGETABLE- Kale" to become "VEGETABLE- K"
+//Now declare "FRUIT- Apple" to become "FRUIT- A" and "VEGETABLE- Kale" to become "VEGETABLE- K"
     for (let i = 0; i < CategoryTest.length; i++) {//i=1 for ConditionA(Control) so [0] is Control/Condition A
       for (let j = 0; j < CategoryTest[i].length; j++) {
         CategoryTest[i][j] = CategoryTest[i][j].split(" ")[0] + CategoryTest[i][j].split(" ")[1].substr(0,1)
   }
 }
 
-  // STUDY //
-// A: 1.5 second study, no test in phase 2
-var StudyA1 = Categories[0];
-var StudyA2 = Categories[1];
-var StudyA3 = Categories[2];
-var StudyA4 = Categories[3];
-// B: 4 second study, no test in phase 2
-var StudyB1 = Categories[4];
-var StudyB2 = Categories[5];
-var StudyB3 = Categories[6];
-var StudyB4 = Categories[7];
-// C: 1.5 second study, yes test in phase 2
-var StudyC1 = Categories[8];
-var StudyC2 = Categories[9];
-var StudyC3 = Categories[10];
-var StudyC4 = Categories[11];
-// D: 4 second study, yes test in phase 2
-var StudyD1 = Categories[12];
-var StudyD2 = Categories[13];
-var StudyD3 = Categories[14];
-var StudyD4 = Categories[15];
+//A is no test phase 2 no pics, B is test phase no pics, C is no test phase 2 no pics, D is test phase 2 yes pics
+var A1 = Categories[0];
+var A2 = Categories[1];
+var A3 = Categories[2];
+var A4 = Categories[3];
 
-  // Phase 2 //
-//Test C
-var PracC1 = CategoryTest[8];
-var PracC2 = CategoryTest[9];
-var PracC3 = CategoryTest[10];
-var PracC4 = CategoryTest[11];
-// Test D
-var PracD1 = CategoryTest[12];
-var PracD2 = CategoryTest[13];
-var PracD3 = CategoryTest[14];
-var PracD4 = CategoryTest[15];
+var B1 = Categories[4];
+var B2 = Categories[5];
+var B3 = Categories[6];
+var B4 = Categories[7];
 
-var Answers = (StudyA1).concat(StudyA2).concat(StudyA3).concat(StudyA4).concat(StudyB1).concat(StudyB2).concat(StudyB3).concat(StudyB4).concat(StudyC1).concat(StudyC2).concat(StudyC3).concat(StudyC4).concat(StudyD1).concat(StudyD2).concat(StudyD3).concat(StudyD4);
+var C1 = Categories[8];
+var C2 = Categories[9];
+var C3 = Categories[10];
+var C4 = Categories[11];
 
-  //Now initialize a random version of answers, this will be the basis for the new var, Randomizedanswers
-var Ranswers = jsPsych.randomization.shuffle(Answers);
-var Randomizedanswers = []; 
-    for (let i = 0; i < Ranswers.length; i++)
-    Randomizedanswers[i] = Ranswers[i].slice();
-//Now declare "FRUIT- Apple" to become "FRUIT- A" and "VEGETABLE- Kale" to become "VEGETABLE- K"
-    for (let i = 0; i < Randomizedanswers.length; i++) 
-        Randomizedanswers[i] = Randomizedanswers[i].split(" ")[0] + Randomizedanswers[i].split(" ")[1].substr(0,1)
+var D1 = Categories[12];
+var D2 = Categories[13];
+var D3 = Categories[14];
+var D4 = Categories[15];
 
-  // Create Timeline
+//Declare Test Categories
+var TestConA1 = CategoryTest[0];
+var TestConA2 = CategoryTest[1];
+var TestConA3 = CategoryTest[2];
+var TestConA4 = CategoryTest[3];
+
+var TestConB1 = CategoryTest[4];
+var TestConB2 = CategoryTest[5];
+var TestConB3 = CategoryTest[6];
+var TestConB4 = CategoryTest[7];
+
+var TestConC1 = CategoryTest[8];
+var TestConC2 = CategoryTest[9];
+var TestConC3 = CategoryTest[10];
+var TestConC4 = CategoryTest[11];
+
+var TestConD1 = CategoryTest[12];
+var TestConD2 = CategoryTest[13];
+var TestConD3 = CategoryTest[14];
+var TestConD4 = CategoryTest[15];
+
+Randomize(UnImgs)
+
+
+
+
+///////////////FINAL TEST//////////////////////////// 
+//CURRENT TASK= Make a 2x96 Array, with unrelated pictures for conditions CD and Blank pictures for conditions AB
+/////////////////////////////////////////////
+//Create Final test Order scrambled, answer key, and shuffle all images//
+var TestUnImgs = jsPsych.randomization.shuffle(UnImgs);
+
+var Answers = (A1).concat(A2).concat(A3).concat(A4).concat(B1).concat(B2).concat(B3).concat(B4).concat(C1).concat(C2).concat(C3).concat(C4).concat(D1).concat(D2).concat(D3).concat(D4);
+//Now with Answers, create a 2x108 array that has TestUnImgs and blanks on one side with Answers on the other
+
+
+// I have Answers. For the first 8 categories, I want to attach an array that has "". For the enxt 9 categories, I want to attach an array that has unrelated pcis 48 times
+ var FinalAnswersArray= [];
+ for (let i = 0; i < 48; i++) {
+    FinalAnswersArray.push(["", Answers[i]]);
+}
+for (let i = 48; i < 96; i++) {
+    FinalAnswersArray.push([TestUnImgs[i], Answers[i]]);
+}
+
+var RandomizedFinalTestArray = jsPsych.randomization.shuffle(FinalAnswersArray);
+let OrderOfTest = RandomizedFinalTestArray.map(row => row[1]);
+    for (let i = 0; i <RandomizedFinalTestArray.length;i++) {
+        RandomizedFinalTestArray[i][1]= RandomizedFinalTestArray[i][1].split(" ")[0] + RandomizedFinalTestArray[i][1].split(" ")[1].substr(0,1)
+}
+
+
+//* Begin Experiment *//
+    
+//Create Timeline
 var timeline = [];
 
-  // Welcome
-var Welcome ={
+//Preload Images
+var preload = {
+  type: jsPsychPreload,
+  images: [UnImgs]
+};
+timeline.push(preload)
+
+var welcome ={
   type: jsPsychHtmlKeyboardResponse,
   stimulus: 
     `<p>Welcome to the experiment.   
-     <p>This will take approximately 45 minutes. <p>
+     <p>This will take approximately 30 minutes. <p>
      <p>Press any key to advance to the next set of instructions.</p>`}
-timeline.push(Welcome);
+timeline.push(welcome);
 
-  // Instructions
-var Instructions ={
+var instructions ={
   type: jsPsychHtmlKeyboardResponse,
   stimulus: 
-    `<p>In this experiment, you will see a series of words. <p> 
+    `<p>In this experiment, you will see a series of pictures displayed for half a second followed by a word for four seconds. 
     <p>Your job is to remember all the words you see to the best of your ability. <p>
     <p>Later you will be tested with a word's first letter and asked to type the entire word beginning with that letter. <p>
-    <p>Press any key to begin.</p>`,
-  post_trial_gap: 0};
-timeline.push(Instructions); 
+    <p>Press any key to begin.</p>`};
+timeline.push(instructions); 
 
-  // Early Study(Phase 1)
-var EarlyStudy ={
-  timeline:
-  [
+var early_study ={
+  timeline:[
+    {
+      type: jsPsychImageKeyboardResponse,
+      stimulus: jsPsych.timelineVariable('Img'),
+      choices: "NO_KEYS",
+      trial_duration: 500,
+      stimulus_height:250
+    },
     {
       type: jsPsychHtmlKeyboardResponse,
       stimulus: jsPsych.timelineVariable('item'),
       choices: "NO_KEYS",
-      trial_duration: jsPsych.timelineVariable('time')
-    }
-  ],
+      trial_duration: 4000
+    }],
   timeline_variables:[
-    // A
-    {item: StudyA1[0], time: 1000},
-    {item: StudyA1[1], time: 1000},
-    {item: StudyA1[2], time: 1000},
-    {item: StudyA1[3], time: 1000},
+  //ConA no pics, no test
+    {Img: "", item: A1[0]},
+    {Img: "", item: A1[1]},
+    {Img: "", item: A1[2]},
+    {Img: "", item: A1[3]},
+    {Img: "", item: A2[0]},
+    {Img: "", item: A2[1]},
+    {Img: "", item: A2[2]},
+    {Img: "", item: A2[3]},
+    {Img: "", item: A3[0]},
+    {Img: "", item: A3[1]},
+    {Img: "", item: A3[2]},
+    {Img: "", item: A3[3]},
+    {Img: "", item: A4[0]},
+    {Img: "", item: A4[1]},
+    {Img: "", item: A4[2]},
+    {Img: "", item: A4[3]},
+  //ConB, no pics,test in phase 2
+    {Img: "", item: B1[0]},
+    {Img: "", item: B1[1]},
+    {Img: "", item: B1[2]},
+    {Img: "", item: B1[3]},
+    {Img: "", item: B2[0]},
+    {Img: "", item: B2[1]},
+    {Img: "", item: B2[2]},
+    {Img: "", item: B2[3]},
+    {Img: "", item: B3[0]},
+    {Img: "", item: B3[1]},
+    {Img: "", item: B3[2]},
+    {Img: "", item: B3[3]},
+    {Img: "", item: B4[0]},
+    {Img: "", item: B4[1]},
+    {Img: "", item: B4[2]},
+    {Img: "", item: B4[3]},
+  //ConC, yes pics no test
+    {Img: UnImgs[0],  item: C1[0]},
+    {Img: UnImgs[1],  item: C1[1]},
+    {Img: UnImgs[2],  item: C1[2]},
+    {Img: UnImgs[3],  item: C1[3]},
+    {Img: UnImgs[4],  item: C2[0]},
+    {Img: UnImgs[5],  item: C2[1]},
+    {Img: UnImgs[6],  item: C2[2]},
+    {Img: UnImgs[7],  item: C2[3]},
+    {Img: UnImgs[8],  item: C3[0]},
+    {Img: UnImgs[9],  item: C3[1]},
+    {Img: UnImgs[10], item: C3[2]},
+    {Img: UnImgs[11], item: C3[3]},
+    {Img: UnImgs[12], item: C4[0]},
+    {Img: UnImgs[13], item: C4[1]},
+    {Img: UnImgs[14], item: C4[2]},
+    {Img: UnImgs[15], item: C4[3]},
+  //ConD, yes pics yes test
+    {Img: UnImgs[16], item: D1[0]},
+    {Img: UnImgs[17], item: D1[1]},
+    {Img: UnImgs[18], item: D1[2]},
+    {Img: UnImgs[19], item: D1[3]},
+    {Img: UnImgs[20], item: D2[0]},
+    {Img: UnImgs[21], item: D2[1]},
+    {Img: UnImgs[22], item: D2[2]},
+    {Img: UnImgs[23], item: D2[3]},
+    {Img: UnImgs[24], item: D3[0]},
+    {Img: UnImgs[25], item: D3[1]},
+    {Img: UnImgs[26], item: D3[2]},
+    {Img: UnImgs[27], item: D3[3]},
+    {Img: UnImgs[28], item: D4[0]},
+    {Img: UnImgs[29], item: D4[1]},
+    {Img: UnImgs[30], item: D4[2]},
+    {Img: UnImgs[31], item: D4[3]},
 
-    {item: StudyA2[0], time: 1000},
-    {item: StudyA2[1], time: 1000},
-    {item: StudyA2[2], time: 1000},
-    {item: StudyA2[3], time: 1000},
-
-    {item: StudyA3[0], time: 1000},
-    {item: StudyA3[1], time: 1000},
-    {item: StudyA3[2], time: 1000},
-    {item: StudyA3[3], time: 1000},
-
-    {item: StudyA4[0], time: 1000},
-    {item: StudyA4[1], time: 1000},
-    {item: StudyA4[2], time: 1000},
-    {item: StudyA4[3], time: 1000},
-
-      // B
-    {item: StudyB1[0], time: 4000},
-    {item: StudyB1[1], time: 4000},
-    {item: StudyB1[2], time: 4000},
-    {item: StudyB1[3], time: 4000},
-
-    {item: StudyB2[0], time: 4000},
-    {item: StudyB2[1], time: 4000},
-    {item: StudyB2[2], time: 4000},
-    {item: StudyB2[3], time: 4000},
-
-    {item: StudyB3[0], time: 4000},
-    {item: StudyB3[1], time: 4000},
-    {item: StudyB3[2], time: 4000},
-    {item: StudyB3[3], time: 4000},
-
-    {item: StudyB4[0], time: 4000},
-    {item: StudyB4[1], time: 4000},
-    {item: StudyB4[2], time: 4000},
-    {item: StudyB4[3], time: 4000},
-
-      // C
-    {item: StudyC1[0], time: 1000},
-    {item: StudyC1[1], time: 1000},
-    {item: StudyC1[2], time: 1000},
-    {item: StudyC1[3], time: 1000},
-    
-    {item: StudyC2[0], time: 1000},
-    {item: StudyC2[1], time: 1000},
-    {item: StudyC2[2], time: 1000},
-    {item: StudyC2[3], time: 1000},
-
-    {item: StudyC3[0], time: 1000},
-    {item: StudyC3[1], time: 1000},
-    {item: StudyC3[2], time: 1000},
-    {item: StudyC3[3], time: 1000},
-
-    {item: StudyC4[0], time: 1000},
-    {item: StudyC4[1], time: 1000},
-    {item: StudyC4[2], time: 1000},
-    {item: StudyC4[3], time: 1000},
-
-
-      // D
-    {item: StudyD1[0], time: 4000},
-    {item: StudyD1[1], time: 4000},
-    {item: StudyD1[2], time: 4000},
-    {item: StudyD1[3], time: 4000},
-
-    {item: StudyD2[0], time: 4000},
-    {item: StudyD2[1], time: 4000},
-    {item: StudyD2[2], time: 4000},
-    {item: StudyD2[3], time: 4000},
-
-    {item: StudyD3[0], time: 4000},
-    {item: StudyD3[1], time: 4000},
-    {item: StudyD3[2], time: 4000},
-    {item: StudyD3[3], time: 4000},
-
-    {item: StudyD4[0], time: 4000},
-    {item: StudyD4[1], time: 4000},
-    {item: StudyD4[2], time: 4000},
-    {item: StudyD4[3], time: 4000}],
-    randomize_order: true}
-timeline.push(EarlyStudy);
+], randomize_order: true}
+timeline.push(early_study);
 
 var PracIns ={
   type: jsPsychHtmlKeyboardResponse,
@@ -259,319 +311,253 @@ var PracIns ={
   post_trial_gap: 0};
 timeline.push(PracIns);  
 
-  // Practice Study(Phase 2)
-var Practice = {
-  timeline:
-  [
+
+//Initalize study_test material
+var study_test = {
+  timeline:[
     {
-    type:jsPsychSurveyText,
-    questions: [{prompt: jsPsych.timelineVariable('test')}]
+      type: jsPsychImageKeyboardResponse,
+      stimulus: jsPsych.timelineVariable('Img'),
+      choices: "NO_KEYS",
+      trial_duration: 500,
+      stimulus_height: 300
     },
-    {
-      type:jsPsychHtmlKeyboardResponse,
-      stimulus: jsPsych.timelineVariable('answer'),
-      choices: "NO_KEYS",
-      trial_duration: 2000,
+      {type:jsPsychSurveyText,
+      questions: [{prompt: jsPsych.timelineVariable('item'),}]
+      },
+    {type:jsPsychHtmlKeyboardResponse,
+        stimulus: jsPsych.timelineVariable('Answer'),
+        choices:"NO_KEYS",
+        stimulus_height: 300,
+        trial_duration: 2000
+
     }
-  ], timeline_variables: [   
-    // C1
-  {test: PracC1[2], answer:StudyC1[2].split("-")[1]},
-  {test: PracC1[3], answer:StudyC1[3].split("-")[1]},
-
-    // C2
-  {test: PracC2[2], answer:StudyC2[2].split("-")[1]},
-  {test: PracC2[3], answer:StudyC2[3].split("-")[1]},
-
-    // C3
-  {test: PracC3[2], answer:StudyC3[2].split("-")[1]},
-  {test: PracC3[3], answer:StudyC3[3].split("-")[1]},
-
-    // C4
-  {test: PracC4[2], answer:StudyC4[2].split("-")[1]},
-  {test: PracC4[3], answer:StudyC4[3].split("-")[1]},
-
-    // D1
-  {test: PracD1[2], answer:StudyD1[2].split("-")[1]},
-  {test: PracD1[3], answer:StudyD1[3].split("-")[1]},
-
-    // D2
-  {test: PracD2[2], answer:StudyD2[2].split("-")[1]},
-  {test: PracD2[3], answer:StudyD2[3].split("-")[1]},
-
-    // D3
-  {test: PracD3[2], answer:StudyD3[2].split("-")[1]},
-  {test: PracD3[3], answer:StudyD3[3].split("-")[1]},
-
-    // D4
-  {test: PracD4[2], answer:StudyD4[2].split("-")[1]},
-  {test: PracD4[3], answer:StudyD4[3].split("-")[1]}],
-  randomize_order: true, repetitions:2}
-timeline.push(Practice);
-
-// Late Study(Phase 3)
-var LateStudy ={
-  timeline:
-  [
-    {
-      type: jsPsychHtmlKeyboardResponse,
-      stimulus: jsPsych.timelineVariable('item'),
-      choices: "NO_KEYS",
-      trial_duration: jsPsych.timelineVariable('time')
-    }
+    //Insert New Plugin here
   ],
-  timeline_variables:[
-  // A
-    {item: StudyA1[4], time: 1000},
-    {item: StudyA1[5], time: 1000},
-    {item: StudyA1[6], time: 1000},
-    {item: StudyA1[7], time: 1000},
+  timeline_variables: [
+  //ConB, test phase 2 no pics
+    {Img: "", item: TestConB1[2], Answer: B1[2].split("-")[1]},
+    {Img: "", item: TestConB1[3], Answer: B1[3].split("-")[1]},
+    {Img: "", item: TestConB2[2], Answer: B2[2].split("-")[1]},
+    {Img: "", item: TestConB2[3], Answer: B2[3].split("-")[1]},
+    {Img: "", item: TestConB3[2], Answer: B3[2].split("-")[1]},
+    {Img: "", item: TestConB3[3], Answer: B3[3].split("-")[1]},
+    {Img: "", item: TestConB4[2], Answer: B4[2].split("-")[1]},
+    {Img: "", item: TestConB4[3], Answer: B4[3].split("-")[1]},
 
-    {item: StudyA2[4], time: 1000},
-    {item: StudyA2[5], time: 1000},
-    {item: StudyA2[6], time: 1000},
-    {item: StudyA2[7], time: 1000},
-    
-    {item: StudyA3[4], time: 1000},
-    {item: StudyA3[5], time: 1000},
-    {item: StudyA3[6], time: 1000},
-    {item: StudyA3[7], time: 1000},
+  //ConD, Test phase 2 yes pics
+    {Img: UnImgs[32], item: TestConD1[2], Answer: D1[2].split("-")[1]},
+    {Img: UnImgs[33], item: TestConD1[3], Answer: D1[3].split("-")[1]},
+    {Img: UnImgs[34], item: TestConD2[2], Answer: D2[2].split("-")[1]},
+    {Img: UnImgs[35], item: TestConD2[3], Answer: D2[3].split("-")[1]},
+    {Img: UnImgs[36], item: TestConD3[2], Answer: D3[2].split("-")[1]},
+    {Img: UnImgs[37], item: TestConD3[3], Answer: D3[3].split("-")[1]},
+    {Img: UnImgs[38], item: TestConD4[2], Answer: D4[2].split("-")[1]},
+    {Img: UnImgs[39], item: TestConD4[3], Answer: D4[3].split("-")[1]}
+    ],
+    randomize_order: true, repetitions: 2}
+timeline.push(study_test);
 
-    {item: StudyA4[4], time: 1000},
-    {item: StudyA4[5], time: 1000},
-    {item: StudyA4[6], time: 1000},
-    {item: StudyA4[7], time: 1000},
+var late_study ={
+  timeline: [
+  {
+    type: jsPsychImageKeyboardResponse,
+    stimulus: jsPsych.timelineVariable('Img'),
+    choices: "NO_KEYS",
+    trial_duration: 500,
+    stimulus_height: 300
+  },
+  {
+    type: jsPsychHtmlKeyboardResponse,
+    stimulus: jsPsych.timelineVariable('item'),
+    choices: "NO_KEYS",
+    trial_duration: 4000
+  }],
+  timeline_variables: [
+    //ConA
+      {Img: "", item: A1[4]},
+      {Img: "", item: A1[5]},
+      {Img: "", item: A2[4]},
+      {Img: "", item: A2[5]},
+      {Img: "", item: A3[4]},
+      {Img: "", item: A3[5]},
+      {Img: "", item: A4[4]},
+      {Img: "", item: A4[5]},
+    //ConB
+      {Img:"", item: B1[4]},
+      {Img:"", item: B1[5]},
+      {Img:"", item: B2[4]},
+      {Img:"", item: B2[5]},
+      {Img:"", item: B3[4]},
+      {Img:"", item: B3[5]},
+      {Img:"", item: B4[4]},
+      {Img:"", item: B4[5]},
+    //ConC
+      {Img:UnImgs[40], item: C1[4]},
+      {Img:UnImgs[41], item: C1[5]},
+      {Img:UnImgs[42], item: C2[4]},
+      {Img:UnImgs[43], item: C2[5]},
+      {Img:UnImgs[44], item: C3[4]},
+      {Img:UnImgs[45], item: C3[5]},
+      {Img:UnImgs[46], item: C4[4]},
+      {Img:UnImgs[47], item: C4[5]},
+    //ConD 
+      {Img: UnImgs[48], item: D1[4]},
+      {Img: UnImgs[49], item: D1[5]},
+      {Img: UnImgs[50], item: D2[4]},
+      {Img: UnImgs[51], item: D2[5]},
+      {Img: UnImgs[52], item: D3[4]},
+      {Img: UnImgs[53], item: D3[5]},        
+      {Img: UnImgs[54], item: D4[4]},
+      {Img: UnImgs[55], item: D4[5]},
+      
+],
+randomize_order: true}
+timeline.push(late_study);
 
-  // B
-    {item: StudyB1[4], time: 4000},
-    {item: StudyB1[5], time: 4000},
-    {item: StudyB1[6], time: 4000},
-    {item: StudyB1[7], time: 4000},
-
-    {item: StudyB2[4], time: 4000},
-    {item: StudyB2[5], time: 4000},
-    {item: StudyB2[6], time: 4000},
-    {item: StudyB2[7], time: 4000},
-
-    {item: StudyB3[4], time: 4000},
-    {item: StudyB3[5], time: 4000},
-    {item: StudyB3[6], time: 4000},
-    {item: StudyB3[7], time: 4000},
-
-    {item: StudyB4[4], time: 4000},
-    {item: StudyB4[5], time: 4000},
-    {item: StudyB4[6], time: 4000},
-    {item: StudyB4[7], time: 4000},
-
-  // C
-    {item: StudyC1[4], time: 1000},
-    {item: StudyC1[5], time: 1000},
-    {item: StudyC1[6], time: 1000},
-    {item: StudyC1[7], time: 1000},
-
-    {item: StudyC2[4], time: 1000},
-    {item: StudyC2[5], time: 1000},
-    {item: StudyC2[6], time: 1000},
-    {item: StudyC2[7], time: 1000},
-
-    {item: StudyC3[4], time: 1000},
-    {item: StudyC3[5], time: 1000},
-    {item: StudyC3[6], time: 1000},
-    {item: StudyC3[7], time: 1000},
-
-    {item: StudyC4[4], time: 1000},
-    {item: StudyC4[5], time: 1000},
-    {item: StudyC4[6], time: 1000},
-    {item: StudyC4[7], time: 1000},
-
-  // D
-    {item: StudyD1[4], time: 4000},
-    {item: StudyD1[5], time: 4000},
-    {item: StudyD1[6], time: 4000},
-    {item: StudyD1[7], time: 4000},
-
-    {item: StudyD2[4], time: 4000},
-    {item: StudyD2[5], time: 4000},
-    {item: StudyD2[6], time: 4000},
-    {item: StudyD2[7], time: 4000},
-
-    {item: StudyD3[4], time: 4000},
-    {item: StudyD3[5], time: 4000},
-    {item: StudyD3[6], time: 4000},
-    {item: StudyD3[7], time: 4000},
-
-    {item: StudyD4[4], time: 4000},
-    {item: StudyD4[5], time: 4000},
-    {item: StudyD4[6], time: 4000},
-    {item: StudyD4[7], time: 4000}], 
-    randomize_order: true}
-timeline.push(LateStudy);
 
 var FinalIns ={
   type: jsPsychHtmlKeyboardResponse,
   stimulus: 
     `<p>This is the final phase. 
-    <p>You will have 10 seconds to respond to the prompt<p>
+    <p>You will have 10 seconds to respond to each prompt<p>
     <p>You will be tested with a word's first letter and asked to type the entire word beginning with that letter.<p>
-    <p>Press any key to begin.</p>`,
-  post_trial_gap: 0};
-timeline.push(FinalIns);     
+    <p>Press any key to begin.</p>`};
+timeline.push(FinalIns); 
 
-  // Final Test(Phase 4)
-var FinalTest = {
+var final_test = {
   timeline: [
+    {
+      type: jsPsychImageKeyboardResponse,
+      stimulus: jsPsych.timelineVariable('Img'),
+      choices: "ALL_KEYS",
+      trial_duration: 500,
+      stimulus_height:300
+    },
     {
       type:jsPsychSurveyTextTimeout,
-      questions: [{prompt: jsPsych.timelineVariable('item')}],
-      trial_duration: 10000
+      questions: [{prompt: jsPsych.timelineVariable('item'),}],
+      trial_duration: 10000,
     }],
   timeline_variables: [
+    {Img: RandomizedFinalTestArray[0][0], item:RandomizedFinalTestArray[0][1]},
+    {Img: RandomizedFinalTestArray[1][0], item:RandomizedFinalTestArray[1][1]},
+    {Img: RandomizedFinalTestArray[2][0], item:RandomizedFinalTestArray[2][1]},
+    {Img: RandomizedFinalTestArray[3][0], item:RandomizedFinalTestArray[3][1]},
+    {Img: RandomizedFinalTestArray[4][0], item:RandomizedFinalTestArray[4][1]},
+    {Img: RandomizedFinalTestArray[5][0], item:RandomizedFinalTestArray[5][1]},
+    {Img: RandomizedFinalTestArray[6][0], item:RandomizedFinalTestArray[6][1]},
+    {Img: RandomizedFinalTestArray[7][0], item:RandomizedFinalTestArray[7][1]},
+    {Img: RandomizedFinalTestArray[8][0], item:RandomizedFinalTestArray[8][1]},
+    {Img: RandomizedFinalTestArray[9][0], item:RandomizedFinalTestArray[9][1]},
+    {Img: RandomizedFinalTestArray[10][0], item:RandomizedFinalTestArray[10][1]},
+    {Img: RandomizedFinalTestArray[11][0], item:RandomizedFinalTestArray[11][1]},
+    {Img: RandomizedFinalTestArray[12][0], item:RandomizedFinalTestArray[12][1]},
+    {Img: RandomizedFinalTestArray[13][0], item:RandomizedFinalTestArray[13][1]},
+    {Img: RandomizedFinalTestArray[14][0], item:RandomizedFinalTestArray[14][1]},
+    {Img: RandomizedFinalTestArray[15][0], item:RandomizedFinalTestArray[15][1]},
+    {Img: RandomizedFinalTestArray[16][0], item:RandomizedFinalTestArray[16][1]},
+    {Img: RandomizedFinalTestArray[17][0], item:RandomizedFinalTestArray[17][1]},
+    {Img: RandomizedFinalTestArray[18][0], item:RandomizedFinalTestArray[18][1]},
+    {Img: RandomizedFinalTestArray[19][0], item:RandomizedFinalTestArray[19][1]},
+    {Img: RandomizedFinalTestArray[20][0], item:RandomizedFinalTestArray[20][1]},
+    {Img: RandomizedFinalTestArray[21][0], item:RandomizedFinalTestArray[21][1]},
+    {Img: RandomizedFinalTestArray[22][0], item:RandomizedFinalTestArray[22][1]},
+    {Img: RandomizedFinalTestArray[23][0], item:RandomizedFinalTestArray[23][1]},
+    {Img: RandomizedFinalTestArray[24][0], item:RandomizedFinalTestArray[24][1]},
+    {Img: RandomizedFinalTestArray[25][0], item:RandomizedFinalTestArray[25][1]},
+    {Img: RandomizedFinalTestArray[26][0], item:RandomizedFinalTestArray[26][1]},
+    {Img: RandomizedFinalTestArray[27][0], item:RandomizedFinalTestArray[27][1]},
+    {Img: RandomizedFinalTestArray[28][0], item:RandomizedFinalTestArray[28][1]},
+    {Img: RandomizedFinalTestArray[29][0], item:RandomizedFinalTestArray[29][1]},
+    {Img: RandomizedFinalTestArray[30][0], item:RandomizedFinalTestArray[30][1]}, 
+    {Img: RandomizedFinalTestArray[31][0], item:RandomizedFinalTestArray[31][1]},
+    {Img: RandomizedFinalTestArray[32][0], item:RandomizedFinalTestArray[32][1]},
+    {Img: RandomizedFinalTestArray[33][0], item:RandomizedFinalTestArray[33][1]},
+    {Img: RandomizedFinalTestArray[34][0], item:RandomizedFinalTestArray[34][1]},
+    {Img: RandomizedFinalTestArray[35][0], item:RandomizedFinalTestArray[35][1]},
+    {Img: RandomizedFinalTestArray[36][0], item:RandomizedFinalTestArray[36][1]},
+    {Img: RandomizedFinalTestArray[37][0], item:RandomizedFinalTestArray[37][1]},
+    {Img: RandomizedFinalTestArray[38][0], item:RandomizedFinalTestArray[38][1]},
+    {Img: RandomizedFinalTestArray[39][0], item:RandomizedFinalTestArray[39][1]},
+    {Img: RandomizedFinalTestArray[40][0], item:RandomizedFinalTestArray[40][1]},
+    {Img: RandomizedFinalTestArray[41][0], item:RandomizedFinalTestArray[41][1]},
+    {Img: RandomizedFinalTestArray[42][0], item:RandomizedFinalTestArray[42][1]},
+    {Img: RandomizedFinalTestArray[43][0], item:RandomizedFinalTestArray[43][1]},
+    {Img: RandomizedFinalTestArray[44][0], item:RandomizedFinalTestArray[44][1]},
+    {Img: RandomizedFinalTestArray[45][0], item:RandomizedFinalTestArray[45][1]},
+    {Img: RandomizedFinalTestArray[46][0], item:RandomizedFinalTestArray[46][1]},
+    {Img: RandomizedFinalTestArray[47][0], item:RandomizedFinalTestArray[47][1]},
+    {Img: RandomizedFinalTestArray[48][0], item:RandomizedFinalTestArray[48][1]},
+    {Img: RandomizedFinalTestArray[49][0], item:RandomizedFinalTestArray[49][1]},
+    {Img: RandomizedFinalTestArray[50][0], item:RandomizedFinalTestArray[50][1]},
+    {Img: RandomizedFinalTestArray[51][0], item:RandomizedFinalTestArray[51][1]},
+    {Img: RandomizedFinalTestArray[52][0], item:RandomizedFinalTestArray[52][1]},
+    {Img: RandomizedFinalTestArray[53][0], item:RandomizedFinalTestArray[53][1]},
+    {Img: RandomizedFinalTestArray[54][0], item:RandomizedFinalTestArray[54][1]},
+    {Img: RandomizedFinalTestArray[55][0], item:RandomizedFinalTestArray[55][1]},
+    {Img: RandomizedFinalTestArray[56][0], item:RandomizedFinalTestArray[56][1]},
+    {Img: RandomizedFinalTestArray[57][0], item:RandomizedFinalTestArray[57][1]},
+    {Img: RandomizedFinalTestArray[58][0], item:RandomizedFinalTestArray[58][1]},
+    {Img: RandomizedFinalTestArray[59][0], item:RandomizedFinalTestArray[59][1]},
+    {Img: RandomizedFinalTestArray[60][0], item:RandomizedFinalTestArray[60][1]},
+    {Img: RandomizedFinalTestArray[61][0], item:RandomizedFinalTestArray[61][1]},
+    {Img: RandomizedFinalTestArray[62][0], item:RandomizedFinalTestArray[62][1]},
+    {Img: RandomizedFinalTestArray[63][0], item:RandomizedFinalTestArray[63][1]},
+    {Img: RandomizedFinalTestArray[64][0], item:RandomizedFinalTestArray[64][1]},
+    {Img: RandomizedFinalTestArray[65][0], item:RandomizedFinalTestArray[65][1]},
+    {Img: RandomizedFinalTestArray[66][0], item:RandomizedFinalTestArray[66][1]},
+    {Img: RandomizedFinalTestArray[67][0], item:RandomizedFinalTestArray[67][1]},
+    {Img: RandomizedFinalTestArray[68][0], item:RandomizedFinalTestArray[68][1]},
+    {Img: RandomizedFinalTestArray[69][0], item:RandomizedFinalTestArray[69][1]},
+    {Img: RandomizedFinalTestArray[70][0], item:RandomizedFinalTestArray[70][1]},
+    {Img: RandomizedFinalTestArray[71][0], item:RandomizedFinalTestArray[71][1]},
+    {Img: RandomizedFinalTestArray[72][0], item:RandomizedFinalTestArray[72][1]},
+    {Img: RandomizedFinalTestArray[73][0], item:RandomizedFinalTestArray[73][1]},
+    {Img: RandomizedFinalTestArray[74][0], item:RandomizedFinalTestArray[74][1]},
+    {Img: RandomizedFinalTestArray[75][0], item:RandomizedFinalTestArray[75][1]},
+    {Img: RandomizedFinalTestArray[76][0], item:RandomizedFinalTestArray[76][1]},
+    {Img: RandomizedFinalTestArray[77][0], item:RandomizedFinalTestArray[77][1]},
+    {Img: RandomizedFinalTestArray[78][0], item:RandomizedFinalTestArray[78][1]},
+    {Img: RandomizedFinalTestArray[79][0], item:RandomizedFinalTestArray[79][1]},
+    {Img: RandomizedFinalTestArray[80][0], item:RandomizedFinalTestArray[80][1]},
+    {Img: RandomizedFinalTestArray[81][0], item:RandomizedFinalTestArray[81][1]},
+    {Img: RandomizedFinalTestArray[82][0], item:RandomizedFinalTestArray[82][1]},
+    {Img: RandomizedFinalTestArray[83][0], item:RandomizedFinalTestArray[83][1]},
+    {Img: RandomizedFinalTestArray[84][0], item:RandomizedFinalTestArray[84][1]},
+    {Img: RandomizedFinalTestArray[85][0], item:RandomizedFinalTestArray[85][1]},
+    {Img: RandomizedFinalTestArray[86][0], item:RandomizedFinalTestArray[86][1]},
+    {Img: RandomizedFinalTestArray[87][0], item:RandomizedFinalTestArray[87][1]},
+    {Img: RandomizedFinalTestArray[88][0], item:RandomizedFinalTestArray[88][1]},
+    {Img: RandomizedFinalTestArray[89][0], item:RandomizedFinalTestArray[89][1]},
+    {Img: RandomizedFinalTestArray[90][0], item:RandomizedFinalTestArray[90][1]},
+    {Img: RandomizedFinalTestArray[91][0], item:RandomizedFinalTestArray[91][1]},
+    {Img: RandomizedFinalTestArray[92][0], item:RandomizedFinalTestArray[92][1]},
+    {Img: RandomizedFinalTestArray[93][0], item:RandomizedFinalTestArray[93][1]},
+    {Img: RandomizedFinalTestArray[94][0], item:RandomizedFinalTestArray[94][1]},
+    {Img: RandomizedFinalTestArray[95][0], item:RandomizedFinalTestArray[95][1]},
+]}
+timeline.push(final_test);
 
-    {item:Randomizedanswers[0]},
-    {item:Randomizedanswers[1]},
-    {item:Randomizedanswers[2]},
-    {item:Randomizedanswers[3]},
-    {item:Randomizedanswers[4]},
-    {item:Randomizedanswers[5]},
-    {item:Randomizedanswers[6]},
-    {item:Randomizedanswers[7]},
-    {item:Randomizedanswers[8]},
-    {item:Randomizedanswers[9]},
-    {item:Randomizedanswers[10]},
-    {item:Randomizedanswers[11]},
-    {item:Randomizedanswers[12]},
-    {item:Randomizedanswers[13]},
-    {item:Randomizedanswers[14]},
-    {item:Randomizedanswers[15]},
-    {item:Randomizedanswers[16]},
-    {item:Randomizedanswers[17]},
-    {item:Randomizedanswers[18]},
-    {item:Randomizedanswers[19]},
-    {item:Randomizedanswers[20]},
-    {item:Randomizedanswers[21]},
-    {item:Randomizedanswers[22]},
-    {item:Randomizedanswers[23]},
-    {item:Randomizedanswers[24]},
-    {item:Randomizedanswers[25]},
-    {item:Randomizedanswers[26]},
-    {item:Randomizedanswers[27]},
-    {item:Randomizedanswers[28]},
-    {item:Randomizedanswers[29]},
-    {item:Randomizedanswers[30]}, 
-    {item:Randomizedanswers[31]},
-    {item:Randomizedanswers[32]},
-    {item:Randomizedanswers[33]},
-    {item:Randomizedanswers[34]},
-    {item:Randomizedanswers[35]},
-    {item:Randomizedanswers[36]},
-    {item:Randomizedanswers[37]},
-    {item:Randomizedanswers[38]},
-    {item:Randomizedanswers[39]},
-    {item:Randomizedanswers[40]},
-    {item:Randomizedanswers[41]},
-    {item:Randomizedanswers[42]},
-    {item:Randomizedanswers[43]},
-    {item:Randomizedanswers[44]},
-    {item:Randomizedanswers[45]},
-    {item:Randomizedanswers[46]},
-    {item:Randomizedanswers[47]},
-    {item:Randomizedanswers[48]},
-    {item:Randomizedanswers[49]},
-    {item:Randomizedanswers[50]},
-    {item:Randomizedanswers[51]},
-    {item:Randomizedanswers[52]},
-    {item:Randomizedanswers[53]},
-    {item:Randomizedanswers[54]},
-    {item:Randomizedanswers[55]},
-    {item:Randomizedanswers[56]},
-    {item:Randomizedanswers[57]},
-    {item:Randomizedanswers[58]},
-    {item:Randomizedanswers[59]},
-    {item:Randomizedanswers[60]},
-    {item:Randomizedanswers[61]},
-    {item:Randomizedanswers[62]},
-    {item:Randomizedanswers[63]},
-    {item:Randomizedanswers[64]},
-    {item:Randomizedanswers[65]},
-    {item:Randomizedanswers[66]},
-    {item:Randomizedanswers[67]},
-    {item:Randomizedanswers[68]},
-    {item:Randomizedanswers[69]},
-    {item:Randomizedanswers[70]},
-    {item:Randomizedanswers[71]},
-    {item:Randomizedanswers[72]},
-    {item:Randomizedanswers[73]},
-    {item:Randomizedanswers[74]},
-    {item:Randomizedanswers[75]},
-    {item:Randomizedanswers[76]},
-    {item:Randomizedanswers[77]},
-    {item:Randomizedanswers[78]},
-    {item:Randomizedanswers[79]},
-    {item:Randomizedanswers[80]},
-    {item:Randomizedanswers[81]},
-    {item:Randomizedanswers[82]},
-    {item:Randomizedanswers[83]},
-    {item:Randomizedanswers[84]},
-    {item:Randomizedanswers[85]},
-    {item:Randomizedanswers[86]},
-    {item:Randomizedanswers[87]},
-    {item:Randomizedanswers[88]},
-    {item:Randomizedanswers[89]},
-    {item:Randomizedanswers[90]},
-    {item:Randomizedanswers[91]},
-    {item:Randomizedanswers[92]},
-    {item:Randomizedanswers[93]},
-    {item:Randomizedanswers[94]},
-    {item:Randomizedanswers[95]},
-    {item:Randomizedanswers[96]},
-    {item:Randomizedanswers[97]},
-    {item:Randomizedanswers[98]},
-    {item:Randomizedanswers[99]},
-    {item:Randomizedanswers[100]},
-    {item:Randomizedanswers[101]},
-    {item:Randomizedanswers[102]},
-    {item:Randomizedanswers[103]},
-    {item:Randomizedanswers[104]},
-    {item:Randomizedanswers[105]},
-    {item:Randomizedanswers[106]},
-    {item:Randomizedanswers[107]},
-    {item:Randomizedanswers[108]},
-    {item:Randomizedanswers[109]},
-    {item:Randomizedanswers[110]},
-    {item:Randomizedanswers[111]},
-    {item:Randomizedanswers[112]},
-    {item:Randomizedanswers[113]},
-    {item:Randomizedanswers[114]},
-    {item:Randomizedanswers[115]},
-    {item:Randomizedanswers[116]},
-    {item:Randomizedanswers[117]},
-    {item:Randomizedanswers[118]},
-    {item:Randomizedanswers[119]},
-    {item:Randomizedanswers[120]},
-    {item:Randomizedanswers[121]},
-    {item:Randomizedanswers[122]},
-    {item:Randomizedanswers[123]},
-    {item:Randomizedanswers[124]},
-    {item:Randomizedanswers[125]},
-    {item:Randomizedanswers[126]},
-    {item:Randomizedanswers[127]}]}
-timeline.push(FinalTest);
-
+//Answer Keys//
 var TestOrder = {
-  timeline: [
-    {
-      type: jsPsychImageKeyboardResponse,
-      stimulus: Ranswers,
-      choices: "NO_KEYS",
-      trial_duration: 0}]}
+timeline: [
+  {
+    type: jsPsychImageKeyboardResponse,
+    stimulus: OrderOfTest,
+    choices: "NO_KEYS",
+  trial_duration: 10
+  }]}
 timeline.push(TestOrder);
-    // This is the order of categories. This will let you know what categories go to each condition
+
 var AnswerKey = {
-  timeline: [
-    {
-      type: jsPsychImageKeyboardResponse,
-      stimulus: Categories,
-      choices: "NO_KEYS",
-      trial_duration: 0}]}
+timeline: [
+  {
+    type: jsPsychImageKeyboardResponse,
+    stimulus: Categories,
+    choices: "NO_KEYS",
+    trial_duration: 10
+  }]}
 timeline.push(AnswerKey);
 
 var final_trial = {
@@ -580,7 +566,6 @@ var final_trial = {
   choices: "ALL_KEYS"
 }
 timeline.push(final_trial);
-
 
 //Start the Experiment//
 jsPsych.run(timeline);
